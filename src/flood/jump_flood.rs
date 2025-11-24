@@ -13,7 +13,7 @@ use bevy::{
         texture::CachedTexture,
     },
 };
-use wgpu_types::{
+use bevy::render::render_resource::{
     ColorTargetState, ColorWrites, MultisampleState, PrimitiveState, SamplerBindingType,
     ShaderStages, TextureFormat, TextureSampleType,
 };
@@ -22,7 +22,6 @@ use super::JUMP_FLOOD_SHADER_HANDLE;
 
 #[derive(ShaderType)]
 pub(crate) struct JumpFloodUniform {
-    #[align(16)]
     pub(crate) size: u32,
 }
 

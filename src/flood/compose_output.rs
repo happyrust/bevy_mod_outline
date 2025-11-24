@@ -15,7 +15,7 @@ use bevy::{
         view::{ExtractedView, ViewDepthTexture, ViewTarget},
     },
 };
-use wgpu_types::{
+use bevy::render::render_resource::{
     BlendState, ColorTargetState, ColorWrites, CompareFunction, DepthBiasState, DepthStencilState,
     MultisampleState, PrimitiveState, SamplerBindingType, ShaderStages, StencilState,
     TextureFormat, TextureSampleType,
@@ -27,7 +27,6 @@ use super::{DrawMode, OutlineViewUniform, COMPOSE_OUTPUT_SHADER_HANDLE};
 
 #[derive(Clone, Component, ShaderType)]
 pub(crate) struct ComposeOutputUniform {
-    #[align(16)]
     pub volume_offset: f32,
     pub volume_colour: Vec4,
 }

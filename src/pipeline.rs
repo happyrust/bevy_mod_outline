@@ -27,7 +27,7 @@ use bevy::{
     },
 };
 use nonmax::NonMaxU32;
-use wgpu_types::{Backends, PushConstantRange, SamplerBindingType, TextureSampleType};
+use bevy::render::render_resource::{PushConstantRange, SamplerBindingType, TextureSampleType};
 
 use crate::pipeline_key::{DerivedPipelineKey, PassType};
 use crate::uniforms::{DepthMode, OutlineInstanceUniform, RenderOutlineInstances};

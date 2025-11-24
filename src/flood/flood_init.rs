@@ -16,7 +16,7 @@ use bevy::render::{
     renderer::RenderContext,
     texture::CachedTexture,
 };
-use wgpu_types::ImageSubresourceRange;
+use bevy::render::render_resource::ImageSubresourceRange;
 
 use crate::queue::{OutlineCache, OutlineCacheEntry, OutlineRangefinder};
 use crate::uniforms::ExtractedOutline;
@@ -103,7 +103,6 @@ pub(crate) fn queue_flood_meshes(
             let (_vertex_slab, index_slab) = mesh_allocator.mesh_slabs(&outline.mesh_id);
 
             let Some(OutlineCacheEntry {
-                changed_tick: _,
                 stencil_pipeline_id: _,
                 volume_pipeline_id,
             }) = outline_view_cache.entity_map.get(main_entity)

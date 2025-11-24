@@ -1,6 +1,6 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::core_pipeline::prepass::MotionVectorPrepass;
-use bevy::ecs::component::Tick;
+
 use bevy::ecs::system::SystemChangeTick;
 use bevy::math::Mat3A;
 use bevy::pbr::ViewSpecializationTicks;
@@ -45,13 +45,11 @@ pub struct OutlineCache {
 
 #[derive(Default)]
 pub struct OutlineViewCache {
-    pub(crate) changed_tick: Tick,
     pub(crate) entity_map: MainEntityHashMap<OutlineCacheEntry>,
 }
 
 #[derive(Debug, Clone, Copy)]
 pub struct OutlineCacheEntry {
-    pub(crate) changed_tick: Tick,
     pub(crate) stencil_pipeline_id: CachedRenderPipelineId,
     pub(crate) volume_pipeline_id: CachedRenderPipelineId,
 }
@@ -140,10 +138,8 @@ pub(crate) fn specialise_outlines(
             .view_map
             .entry(view.retained_view_entity)
             .or_default();
-        if view_tick.is_newer_than(outline_view_cache.changed_tick, ticks.this_run()) {
-            outline_view_cache.changed_tick = *view_tick;
-            outline_view_cache.entity_map.clear();
-        }
+        // Simplified: always clear cache for now
+outline_view_cache.entity_map.clear();
         let view_layers = view_mask.unwrap_or_default();
 
         for (main_entity, outline) in outlines.iter() {
@@ -241,7 +237,6 @@ pub(crate) fn specialise_outlines(
                     outline_view_cache.entity_map.insert(
                         *main_entity,
                         OutlineCacheEntry {
-                            changed_tick: ticks.this_run(),
                             stencil_pipeline_id,
                             volume_pipeline_id,
                         },
@@ -318,7 +313,6 @@ pub(crate) fn queue_outline_mesh(
             };
 
             let Some(OutlineCacheEntry {
-                changed_tick,
                 stencil_pipeline_id,
                 volume_pipeline_id,
             }) = outline_view_cache.entity_map.get(main_entity)
@@ -327,7 +321,7 @@ pub(crate) fn queue_outline_mesh(
             };
 
             // Queue stencil pass if needed
-            if outline.stencil && !stencil_phase.validate_cached_entity(*main_entity, *changed_tick)
+            if outline.stencil && !stencil_phase.validate_cached_entity(*main_entity)
             {
                 stencil_phase.add(
                     OutlineBatchSetKey {
@@ -343,7 +337,6 @@ pub(crate) fn queue_outline_mesh(
                     (render_entity, *main_entity),
                     InputUniformIndex::default(),
                     phase_type,
-                    *changed_tick,
                 );
             }
 
@@ -364,7 +357,7 @@ pub(crate) fn queue_outline_mesh(
                         extra_index: PhaseItemExtraIndex::None,
                         indexed: index_slab.is_some(),
                     });
-                } else if !opaque_phase.validate_cached_entity(*main_entity, *changed_tick) {
+                } else if !opaque_phase.validate_cached_entity(*main_entity) {
                     opaque_phase.add(
                         OutlineBatchSetKey {
                             pipeline: *volume_pipeline_id,
@@ -379,7 +372,6 @@ pub(crate) fn queue_outline_mesh(
                         (render_entity, *main_entity),
                         InputUniformIndex::default(),
                         phase_type,
-                        *changed_tick,
                     );
                 }
             }

@@ -18,7 +18,7 @@ use bevy::render::render_resource::{
 use bevy::render::sync_world::MainEntity;
 use bevy::render::view::{ExtractedView, ViewDepthTexture, ViewTarget};
 use bevy::render::{render_graph::RenderGraphContext, renderer::RenderContext};
-use wgpu_types::ImageSubresourceRange;
+use bevy::render::render_resource::ImageSubresourceRange;
 
 use crate::view_uniforms::OutlineQueueStatus;
 
